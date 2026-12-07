@@ -1053,7 +1053,8 @@ dependency change was made.
   (pinned 6.11.0); the `NEWS` in both the 6.12.0 and 6.12.1 sdists was read and
   lists features and build fixes only, nothing security-related, so it was not
   bumped.
-- **Recommendation, needs a human decision — `gunicorn` 26.2.0 → 27.x.** 27.0.0
+- **Recommendation, needs a human decision — `gunicorn` 26.2.0 → 27.x
+  (resolved: 27.0.1 merged as #48, see 2026-11-30).** 27.0.0
   (2026-11-10) and 27.0.1 exist; the sdist changelog (`docs/content/news.md`)
   has no `Security` heading and `pip-audit` flags nothing, but 27.0.0 is a
   batch of HTTP/1.1 parser hardening squarely in the request-smuggling class:
@@ -1097,7 +1098,8 @@ Documentation-only: no code or dependency change was made.
   read on 2026-11-16, no security content) and `gunicorn` 27.0.1. Nothing new
   was published for any pinned package this week, so no changelog needed
   re-reading.
-- **Still a human decision — `gunicorn` 26.2.0 → 27.0.1.** Not merged:
+- **Still a human decision — `gunicorn` 26.2.0 → 27.0.1** (resolved since:
+  merged as #48, see 2026-11-30). Not merged:
   `main` still pins 26.2.0. Dependabot has replaced its 27.0.0 PR with #48
   (27.0.1), which is the version the 2026-11-16 entry recommended. The
   reasoning there (HTTP/1.1 parser hardening in the request-smuggling class,
@@ -1127,7 +1129,8 @@ Documentation-only: no code or dependency change was made.
   file's own audit history. Not run: Docker build and browser checks; there
   is still no pytest/unittest suite in this repo.
 
-No new findings, no regressions. The gunicorn recommendation stays open.
+No new findings, no regressions. The gunicorn recommendation stays open. (Resolved
+since: #48, see the 2026-11-30 entry.)
 
 ### Re-audit (2026-11-30, branch `claude/youthful-newton-ygk6zx`)
 
@@ -1165,6 +1168,48 @@ no code or dependency change was made in this pass.
   block, production runs gunicorn; backend drops to `app` via `gosu`,
   frontend `USER node`; only the two shell scripts carry the executable bit.
   Every `uses:` in the three workflows is still a full SHA.
+- `git log -p --all` for PEM headers, AWS keys, `ghp_`/`github_pat_`/
+  `sk-ant`/`xox`/`AIza` tokens: no hits. No `.env`/`.pem`/`.key` file was
+  ever added on any branch.
+- No `AGENTS.md` or similar file; the keyword scan found nothing outside this
+  file's own audit history. Not run: Docker build and browser checks; there
+  is still no pytest/unittest suite in this repo.
+
+No new findings, no regressions, nothing open that needs a human decision.
+
+### Re-audit (2026-12-07, branch `claude/youthful-newton-u34efz`)
+
+Scheduled fleet-wide re-run, stacked on the still-open #50 (the 2026-11-30
+entry) so the two entries do not conflict; merging this PR lands both.
+`main` (`5ae987d`, the merge of #48, 103 commits reachable from all refs)
+has not moved since 2026-11-30, so this re-verifies unchanged application
+code. Documentation-only: no code or dependency change was made.
+
+- **`gunicorn` 27.0.1 confirmed on `main`.** `requirements.txt` at
+  `5ae987d` pins `gunicorn==27.0.1`; the stale "still open" lines in the
+  2026-11-16 and 2026-11-23 entries are now marked resolved. Re-smoke-tested
+  outside Docker with the exact pins and the Dockerfile's `--workers 2
+  app:app`: `/api/health` 200, an unauthenticated `/api/laptimes` 401,
+  register 201, login 200, and both `Transfer-Encoding: identity` and
+  `Transfer-Encoding: gzip` answered with 400.
+- `pip-audit --strict` on both `requirements.txt` files (CI invocation):
+  **no known vulnerabilities**. `python -m compileall`, `ruff check` (0.8.4,
+  CI flags), the thumbnail cross-check (15 referenced, all present) and the
+  workflow YAML parse: clean.
+- PyPI per pin: one new release since 2026-11-30, **`bcrypt` 5.1.0**
+  (2026-12-01, Dependabot #51). Its `CHANGELOG.rst` (read from the sdist)
+  lists only platform changes (MSRV 1.85, Python 3.8 and Intel-macOS
+  wheels dropped, free-threaded 3.15 added) and no security fix, so it was
+  not bumped here; #51 is a normal review. Unchanged and still without
+  security content: `PyJWT` 2.15.1 (#33), `PyQt6` 6.12.1 (#47). `flask`,
+  `flask-limiter`, `gunicorn`, `requests`, `keyring` and `Werkzeug` 3.1.9
+  are each the newest release.
+- Re-derived in code: 45 `@app.route` declarations, all with an auth
+  decorator except the four intentionally public ones (register, login and
+  `GET /api/invites/<token>` rate-limited; `/api/health`). No CORS layer in
+  `app.py` or `nginx.conf`; CSP unchanged; production runs gunicorn; backend
+  drops to `app` via `gosu`, frontend `USER node`; only the two shell
+  scripts carry the executable bit.
 - `git log -p --all` for PEM headers, AWS keys, `ghp_`/`github_pat_`/
   `sk-ant`/`xox`/`AIza` tokens: no hits. No `.env`/`.pem`/`.key` file was
   ever added on any branch.
