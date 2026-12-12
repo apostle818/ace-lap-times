@@ -1128,3 +1128,48 @@ Documentation-only: no code or dependency change was made.
   is still no pytest/unittest suite in this repo.
 
 No new findings, no regressions. The gunicorn recommendation stays open.
+
+### Re-audit (2026-11-30, branch `claude/youthful-newton-ygk6zx`)
+
+Scheduled fleet-wide re-run. `main` (`5ae987d`, 103 commits in this clone)
+had moved by the 2026-11-23 doc entry and by #48, the Dependabot bump of
+`gunicorn` 26.2.0 → 27.0.1. No application code changed. Documentation-only:
+no code or dependency change was made in this pass.
+
+- **Resolved — `gunicorn` 26.2.0 → 27.0.1** (the human decision the
+  2026-11-16 and 2026-11-23 entries left open). Merged as #48; CI on the
+  merge commit was green (lint, compose, backend image build). Smoke-tested
+  here outside Docker: gunicorn 27.0.1 with the backend's exact pins and the
+  Dockerfile's `--workers 2 app:app` serves `/api/health` (200), refuses a
+  bad login (401) and an unauthenticated lap read (401), and answers a
+  request whose `Transfer-Encoding` does not end in `chunked` with 400 —
+  the 27.0.0 parser hardening, in place. nginx in front only forwards
+  `chunked` or `Content-Length` framing, so the listed breaking change
+  (`Transfer-Encoding: identity` → 400) is not expected to reach a real
+  client. Still not verified: a real `docker compose up` (no daemon here).
+- `pip-audit --strict` on both `requirements.txt` files: **no known
+  vulnerabilities**. `python -m compileall`, `ruff check` (0.8.4, CI flags),
+  the thumbnail cross-check (15 referenced, all present) and the workflow
+  YAML parse: clean.
+- PyPI per pin: `flask` 3.1.3, `flask-limiter` 4.1.1, `gunicorn` 27.0.1,
+  `bcrypt` 5.0.0, `requests` 2.34.2 and `keyring` 25.7.0 are each the newest
+  release; `Werkzeug` resolves to 3.1.9, the newest. Unchanged since
+  2026-11-16 and still without security content: `PyJWT` 2.15.1 (#33) and
+  `PyQt6` 6.12.1 (#47). Nothing new was published for any pin this week.
+  The other open Dependabot PRs (#43 `docker/login-action`, #45 Python 3.15
+  base image) carry no advisory.
+- Re-derived in code: 45 `@app.route` declarations, all with an auth
+  decorator except the four intentionally public ones (register, login and
+  `GET /api/invites/<token>` rate-limited; `/api/health`). No CORS layer in
+  `app.py` or `nginx.conf`; CSP unchanged; `debug=` only in the `__main__`
+  block, production runs gunicorn; backend drops to `app` via `gosu`,
+  frontend `USER node`; only the two shell scripts carry the executable bit.
+  Every `uses:` in the three workflows is still a full SHA.
+- `git log -p --all` for PEM headers, AWS keys, `ghp_`/`github_pat_`/
+  `sk-ant`/`xox`/`AIza` tokens: no hits. No `.env`/`.pem`/`.key` file was
+  ever added on any branch.
+- No `AGENTS.md` or similar file; the keyword scan found nothing outside this
+  file's own audit history. Not run: Docker build and browser checks; there
+  is still no pytest/unittest suite in this repo.
+
+No new findings, no regressions, nothing open that needs a human decision.
