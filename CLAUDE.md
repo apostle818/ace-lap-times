@@ -1218,3 +1218,37 @@ code. Documentation-only: no code or dependency change was made.
   is still no pytest/unittest suite in this repo.
 
 No new findings, no regressions, nothing open that needs a human decision.
+
+### Re-audit (2026-12-14, branch `claude/youthful-newton-f27mey`)
+
+Scheduled fleet-wide re-run. `main` (`32fb448`, 100 commits reachable from all
+refs) has moved only by the merges of the 2026-11-30 and 2026-12-07 doc
+entries (#50, #52), so this re-verifies unchanged application code.
+Documentation-only: no code or dependency change was made.
+
+- `pip-audit --strict` on both `requirements.txt` files (pip-audit 2.10.1, as
+  CI): **no known vulnerabilities**. `python -m compileall`, `ruff check`
+  (0.8.4, CI flags), the thumbnail cross-check (15 referenced, all present)
+  and the workflow YAML parse: clean.
+- PyPI per pin: nothing was published for any pinned package since
+  2026-12-07. The only newer releases are the ones already read and open as
+  Dependabot PRs without security content: `bcrypt` 5.1.0 (#51), `PyJWT`
+  2.15.1 (#33), `PyQt6` 6.12.1 (#47). `flask`, `flask-limiter`, `gunicorn`
+  27.0.1, `requests`, `keyring` and `Werkzeug` 3.1.9 are each the newest.
+  #43 (`docker/login-action`) and #45 (Python 3.15 base image) carry no
+  advisory.
+- Re-derived in code: 45 `@app.route` declarations, all with an auth
+  decorator except the four intentionally public ones (register, login and
+  `GET /api/invites/<token>` rate-limited; `/api/health`). No CORS layer in
+  `app.py` or `nginx.conf`; CSP unchanged; `debug=` only in the `__main__`
+  block, production runs gunicorn; backend drops to `app` via `gosu`,
+  frontend `USER node`; only the two shell scripts carry the executable bit;
+  every `uses:` is a full SHA.
+- `git log -p --all` for PEM headers, AWS keys, `ghp_`/`github_pat_`/
+  `sk-ant`/`xox`/`AIza` tokens: no hits. No `.env`/`.pem`/`.key` file was
+  ever added on any branch.
+- No `AGENTS.md` or similar file; the keyword scan found nothing outside this
+  file's own audit history. Not run: Docker build and browser checks; there
+  is still no pytest/unittest suite in this repo.
+
+No new findings, no regressions, nothing open that needs a human decision.
