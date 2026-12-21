@@ -1218,3 +1218,35 @@ code. Documentation-only: no code or dependency change was made.
   is still no pytest/unittest suite in this repo.
 
 No new findings, no regressions, nothing open that needs a human decision.
+
+### Re-audit (2026-12-21, branch `claude/youthful-newton-us7cw9`)
+
+Scheduled fleet-wide re-run. `main` (`32fb448`, 109 commits reachable from all
+refs) had moved only by the merges of the 2026-11-30 and 2026-12-07 doc
+entries (#50, #52); no application code changed since `5ae987d`, so this
+re-verifies unchanged code. Documentation-only: no code or dependency change.
+
+- `pip-audit --strict` (2.10.1, CI invocation) on both `requirements.txt`
+  files: **no known vulnerabilities**. `python -m compileall`, `ruff check`
+  (0.8.4, CI flags), the thumbnail cross-check (15 referenced, all present)
+  and the workflow YAML parse: clean.
+- PyPI per pin: nothing new published since 2026-12-07. Still newer than the
+  pins and still without security content (changelogs read on earlier
+  passes): `bcrypt` 5.1.0 (#51), `PyJWT` 2.15.1 (#33), `PyQt6` 6.12.1 (#47).
+  `flask` 3.1.3, `flask-limiter` 4.1.1, `gunicorn` 27.0.1, `requests` 2.34.2,
+  `keyring` 25.7.0 and `Werkzeug` 3.1.9 are each the newest release.
+- Re-derived in code: 45 `@app.route` declarations, all with an auth
+  decorator except the four intentionally public ones (register, login and
+  `GET /api/invites/<token>` rate-limited; `/api/health`). No CORS layer in
+  `app.py` or `nginx.conf`; CSP unchanged; `debug=` only in the `__main__`
+  block, production runs gunicorn; backend drops to `app` via `gosu`,
+  frontend `USER node`; only the two shell scripts carry the executable bit;
+  every `uses:` is still a full SHA.
+- `git log -p --all` for PEM headers, AWS keys, `ghp_`/`github_pat_`/
+  `sk-ant`/`xox`/`AIza` tokens: no hits. No `.env`/`.pem`/`.key` file was
+  ever added on any branch.
+- No `AGENTS.md` or similar file; the keyword scan found nothing outside this
+  file's own audit history. Not run: Docker build and browser checks; there
+  is still no pytest/unittest suite in this repo.
+
+No new findings, no regressions, nothing open that needs a human decision.
