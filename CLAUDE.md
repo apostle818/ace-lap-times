@@ -1250,3 +1250,25 @@ re-verifies unchanged code. Documentation-only: no code or dependency change.
   is still no pytest/unittest suite in this repo.
 
 No new findings, no regressions, nothing open that needs a human decision.
+
+### Re-audit (2026-12-28, branch `claude/youthful-newton-pk07rr`)
+
+Scheduled fleet-wide re-run, stacked on the still-open #54 (the 2026-12-21
+entry); merging this PR lands both. `main` (`32fb448`) has not moved, so this
+re-verifies unchanged code. Documentation-only: no code or dependency change.
+
+- `pip-audit --strict` on both `requirements.txt` files: **no known
+  vulnerabilities**. `python -m compileall` and `ruff check` (0.8.4, CI
+  flags): clean.
+- PyPI per pin: one new release, `PyQt6` 6.12.2 (2026-12-21, Dependabot #55);
+  no advisory, changelog not read, so not bumped here. `bcrypt` 5.1.0 (#51)
+  and `PyJWT` 2.15.1 (#33) are unchanged and carry no security content. The
+  other pins are each the newest release.
+- `git log -p --all` (110 commits) for PEM headers, AWS keys, `ghp_`/
+  `github_pat_`/`sk-ant`/`xox`/`AIza` tokens: no hits. No `.env`/`.pem`/`.key`
+  file was ever added on any branch. No CORS layer; backend drops to `app` via
+  `gosu`, frontend `USER node`; only the two shell scripts are executable.
+- No `AGENTS.md` or similar file and no agent-directed text. Not run: Docker
+  build and browser checks; there is still no pytest/unittest suite.
+
+No new findings, no regressions, nothing open that needs a human decision.
